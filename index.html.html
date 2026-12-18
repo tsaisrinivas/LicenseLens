@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta name="referrer" content="no-referrer">
+  <title>LicenseLens — Software Waste &amp; Access Risk Calculator</title>
+  <style>
+    /* ==========================================================================
+       LICENSELENS — SECURITY-HARDENED EXECUTIVE DESIGN SYSTEM
+       Zero external dependencies; system font stack only.
+       ========================================================================== */
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --navy: #183153;
+      --navy-hover: #234470;
+      --teal: #0f766e;
+      --teal-bg: #f0fdfa;
+      --teal-border: #99f6e4;
+      --teal-dark: #115e59;
+      --text-main: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --orange: #c2410c;
+      --orange-bg: #fff7ed;
+      --orange-border: #fed7aa;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-xs: 0 1px 2px rgba(24, 49, 83, 0.04);
+      --shadow-sm: 0 2px 10px rgba(24, 49, 83, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ==========================================================================
+       HEADER BAR & TRUST BADGE
+       ========================================================================== */
+    .header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 0 1.35rem;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.15rem;
+    }
+
+    .brand-col {
+      max-width: 720px;
+    }
+
+    .brand-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--teal);
+      background: var(--teal-bg);
+      border: 1px solid var(--teal-border);
+      padding: 0.18rem 0.62rem;
+      border-radius: 999px;
+    }
+
+    .brand-desc {
+      font-size: 0.95rem;
+      color: var(--text-body);
+      line-height: 1.5;
+      margin-bottom: 0.55rem;
+    }
+
+    .trust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--teal-dark);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .trust-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      padding-top: 0.15rem;
+    }
+
+    .currency-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+    }
+
+    .curr-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.38rem 0.62rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .curr-btn:hover:not(.active) {
+      color: var(--navy);
+    }
+
+    .curr-btn.active {
+      background: var(--bg-card);
+      color: var(--navy);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--navy);
+      color: #ffffff;
+      border: 1px solid var(--navy);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.48rem 0.92rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-print:hover {
+      background: var(--navy-hover);
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT & CARDS
+       ========================================================================== */
+    .main {
+      padding: 1.5rem 0 2.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .section-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }
+
+    .section-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.45rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       ONE-CLICK GLOBAL PRESETS
+       ========================================================================== */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .preset-btn {
+      text-align: left;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.92rem 1rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .preset-btn:hover {
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+
+    .preset-btn.active {
+      border-color: var(--navy);
+      background: #f8fbff;
+      box-shadow: 0 0 0 2px rgba(24, 49, 83, 0.1);
+    }
+
+    .preset-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+
+    .preset-meta {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       INTERACTIVE SLIDERS & OPTIONAL ASSUMPTIONS
+       ========================================================================== */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.3rem 2rem;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .slider-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .slider-badge {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+      background: #f1f5f9;
+      padding: 0.15rem 0.6rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .slider-help {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+      margin: 0.25rem 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(24, 49, 83, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      background: var(--teal);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(24, 49, 83, 0.35);
+      cursor: pointer;
+    }
+
+    details.assumptions {
+      margin-top: 1.3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    details.assumptions summary {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-body);
+      cursor: pointer;
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      user-select: none;
+    }
+
+    details.assumptions summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.assumptions summary::before {
+      content: "\25B8";
+      color: var(--navy);
+      font-size: 0.8rem;
+      transition: transform 0.15s ease;
+    }
+
+    details.assumptions[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    .assumptions-grid {
+      margin-top: 0.9rem;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.05rem;
+    }
+
+    .field-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .field-item label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-body);
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0.32rem 0.55rem;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 2px rgba(24, 49, 83, 0.08);
+    }
+
+    .input-affix {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      padding: 0 0.25rem;
+      background: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-note {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* ==========================================================================
+       TOP KPI SUMMARY ROW
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: var(--navy);
+    }
+
+    .kpi-accent.teal { background: var(--teal); }
+    .kpi-accent.amber { background: var(--amber); }
+    .kpi-accent.orange { background: var(--orange); }
+    .kpi-accent.red { background: var(--red); }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 0.42rem;
+    }
+
+    .kpi-value.teal { color: var(--teal); }
+    .kpi-value.red { color: var(--red); }
+
+    .kpi-sub {
+      font-size: 0.79rem;
+      color: var(--text-body);
+      line-height: 1.4;
+    }
+
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+      width: fit-content;
+    }
+
+    .risk-low {
+      background: var(--teal-bg);
+      color: var(--teal-dark);
+      border: 1px solid var(--teal-border);
+    }
+
+    .risk-moderate {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .risk-elevated {
+      background: var(--orange-bg);
+      color: var(--orange);
+      border: 1px solid var(--orange-border);
+    }
+
+    .risk-high {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid var(--red-border);
+    }
+
+    /* ==========================================================================
+       SIDE-BY-SIDE INLINE SVG CHARTS
+       ========================================================================== */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .chart-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.2rem;
+    }
+
+    .chart-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .svg-wrap {
+      width: 100%;
+    }
+
+    .svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* ==========================================================================
+       WHAT-IF SCENARIO TABLE
+       ========================================================================== */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .scenario-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .scenario-table th,
+    .scenario-table td {
+      padding: 0.8rem 1rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .scenario-table th:first-child,
+    .scenario-table td:first-child {
+      text-align: left;
+    }
+
+    .scenario-table thead th {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+    }
+
+    .scenario-table tr.row-expected {
+      background: var(--teal-bg);
+    }
+
+    .scenario-table tr.row-expected td {
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+
+    .row-label {
+      font-weight: 700;
+      color: var(--navy);
+      display: block;
+    }
+
+    .row-sub {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       90-DAY 3-STEP ACTION PLAN
+       ========================================================================== */
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .plan-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .plan-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--navy);
+      background: #e2e8f0;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .plan-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+
+    .plan-desc {
+      font-size: 0.83rem;
+      color: var(--text-body);
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       COLLAPSIBLE METHODOLOGY & FINANCIAL MODEL DRAWER
+       ========================================================================== */
+    details.model-drawer {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    details.model-drawer summary {
+      padding: 1.05rem 1.45rem;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: #f8fafc;
+      user-select: none;
+    }
+
+    details.model-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .drawer-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    details.model-drawer[open] .drawer-pill::after {
+      content: " (Hide)";
+    }
+
+    .drawer-body {
+      padding: 1.35rem 1.45rem 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .formulas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+
+    .formula-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.3rem;
+    }
+
+    .formula-plain {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--teal-dark);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.65rem;
+      border-radius: 5px;
+      margin-bottom: 0.35rem;
+    }
+
+    .formula-note {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .sensitivity-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 3px;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .sensitivity-table th {
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 700;
+      padding: 0.5rem 0.45rem;
+      border-radius: 5px;
+      font-size: 0.74rem;
+    }
+
+    .sensitivity-table th.corner {
+      background: var(--navy);
+      color: #ffffff;
+      text-align: left;
+      padding-left: 0.65rem;
+    }
+
+    .sensitivity-table th.row-head {
+      text-align: left;
+      padding-left: 0.65rem;
+    }
+
+    .sensitivity-table td {
+      padding: 0.55rem 0.4rem;
+      border-radius: 5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sensitivity-table td.current-cell {
+      outline: 2.5px solid var(--navy);
+      outline-offset: -2px;
+    }
+
+    .th-sub {
+      display: block;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 1.25rem 0 2rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .presets-grid,
+      .kpi-grid,
+      .assumptions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .charts-grid,
+      .plan-grid,
+      .formulas-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .sliders-grid,
+      .presets-grid,
+      .kpi-grid,
+      .assumptions-grid {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 1.1rem 1.05rem;
+      }
+      .brand-title {
+        font-size: 1.38rem;
+      }
+    }
+
+    /* ==========================================================================
+       PRINT / EXECUTIVE PDF STYLESHEET
+       ========================================================================== */
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+        font-size: 11px;
+      }
+      .header {
+        padding: 0.5rem 0;
+        border-bottom: 1.5px solid #183153;
+      }
+      .header-controls,
+      .presets-section,
+      .inputs-section,
+      details.model-drawer {
+        display: none !important;
+      }
+      .main {
+        padding: 0.75rem 0;
+        gap: 0.8rem;
+      }
+      .card, .kpi-card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        padding: 0.75rem 0.9rem;
+        break-inside: avoid;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.55rem;
+      }
+      .charts-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.7rem;
+      }
+      .plan-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.6rem;
+      }
+      .kpi-value {
+        font-size: 1.3rem;
+      }
+      .kpi-accent, .risk-badge, .scenario-table tr.row-expected {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. HEADER BAR ==================== -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand-col">
+        <div class="brand-top">
+          <div class="brand-mark" aria-hidden="true">LL</div>
+          <h1 class="brand-title">LicenseLens</h1>
+          <span class="brand-sub">Software Waste &amp; Access Risk Calculator</span>
+        </div>
+        <p class="brand-desc">
+          Estimate how much your organization loses each year on unused software seats and former-employee accounts&mdash;and how quickly a cleanup pays for itself.
+        </p>
+        <div class="trust-badge" role="note">
+          <span class="trust-dot" aria-hidden="true"></span>
+          <span>100% In-Browser &bull; Zero Data Sent or Stored &bull; Strict CSP Enabled</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="currency-group" role="group" aria-label="Select currency">
+          <button type="button" class="curr-btn active" data-curr="USD">USD $</button>
+          <button type="button" class="curr-btn" data-curr="CAD">CAD C$</button>
+          <button type="button" class="curr-btn" data-curr="EUR">EUR &euro;</button>
+          <button type="button" class="curr-btn" data-curr="GBP">GBP &pound;</button>
+        </div>
+        <button type="button" class="btn-print" id="printBtn">Print / Save PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="container main">
+
+    <!-- 2. ONE-CLICK GLOBAL PRESETS -->
+    <section class="presets-section" aria-label="One-Click Global Presets">
+      <div class="section-head">
+        <h2 class="section-title">Start with a Real-World Organization</h2>
+        <span class="section-hint">Click any preset to load benchmark numbers immediately</span>
+      </div>
+      <div class="presets-grid">
+        <button type="button" class="preset-btn" data-preset="university">
+          <span class="preset-name">University / Business School</span>
+          <span class="preset-meta" id="preset-meta-university">1,200 users &bull; $180/yr &bull; 18% unused &bull; 15 open exits</span>
+        </button>
+        <button type="button" class="preset-btn active" data-preset="midsize">
+          <span class="preset-name">Mid-Sized Global Company</span>
+          <span class="preset-meta" id="preset-meta-midsize">2,000 users &bull; $420/yr &bull; 2.5% unused &bull; 12 open exits</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="startup">
+          <span class="preset-name">Fast-Growing Startup</span>
+          <span class="preset-meta" id="preset-meta-startup">350 users &bull; $540/yr &bull; 14% unused &bull; 8 open exits</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="enterprise">
+          <span class="preset-name">Global Enterprise</span>
+          <span class="preset-meta" id="preset-meta-enterprise">10,000 users &bull; $480/yr &bull; 8% unused &bull; 45 open exits</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE SLIDERS PANEL -->
+    <section class="card inputs-section" aria-label="Organization Inputs">
+      <div class="section-head">
+        <h2 class="section-title">Adjust to Fit Your Organization</h2>
+        <span class="section-hint">Move any slider&mdash;savings, charts, and action steps update live</span>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-group">
+          <div class="slider-top">
+            <label class="slider-label" for="usersSlider">Total Software Users</label>
+            <span class="slider-badge tabular" id="usersVal">2,000 users</span>
+          </div>
+          <input type="range" id="usersSlider" min="100" max="25000" step="50" value="2000">
+          <span class="slider-help">Employees and staff with paid business software accounts.</span>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <label class="slider-label" for="costSlider">Average Annual Cost per User</label>
+            <span class="slider-badge tabular" id="costVal">$420 / yr</span>
+          </div>
+          <input type="range" id="costSlider" min="50" max="2000" step="10" value="420">
+          <span class="slider-help">Combined annual license spend per person across core apps.</span>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <label class="slider-label" for="unusedSlider">Unused / Dormant Licenses (%)</label>
+            <span class="slider-badge tabular" id="unusedVal">2.5% (50 seats)</span>
+          </div>
+          <input type="range" id="unusedSlider" min="0" max="40" step="0.5" value="2.5">
+          <span class="slider-help">Paid seats with no login activity for 60+ days.</span>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <label class="slider-label" for="formerSlider">Former Employees Still With Active Access</label>
+            <span class="slider-badge tabular" id="formerVal">12 accounts</span>
+          </div>
+          <input type="range" id="formerSlider" min="0" max="200" step="1" value="12">
+          <span class="slider-help">Open accounts left behind after staff leave, creating both waste and risk.</span>
+        </div>
+      </div>
+
+      <!-- Optional Financial Assumptions (Closed by default) -->
+      <details class="assumptions">
+        <summary>Optional Financial Assumptions</summary>
+        <div class="assumptions-grid">
+          <div class="field-item">
+            <label for="setupInput">One-Time Setup Cost</label>
+            <div class="input-wrap">
+              <span class="input-affix curr-sym">$</span>
+              <input type="number" id="setupInput" min="0" max="500000" step="1000" value="12000">
+            </div>
+            <span class="field-note">Initial cleanup &amp; automation rollout</span>
+          </div>
+
+          <div class="field-item">
+            <label for="maintInput">Annual Maintenance Cost</label>
+            <div class="input-wrap">
+              <span class="input-affix curr-sym">$</span>
+              <input type="number" id="maintInput" min="0" max="100000" step="500" value="2500">
+            </div>
+            <span class="field-note">Ongoing quarterly reviews &amp; upkeep</span>
+          </div>
+
+          <div class="field-item">
+            <label for="recoveryInput">Seat Recovery Rate</label>
+            <div class="input-wrap">
+              <input type="number" id="recoveryInput" min="10" max="100" step="5" value="80">
+              <span class="input-affix">%</span>
+            </div>
+            <span class="field-note">Share of unused seats reclaimed</span>
+          </div>
+
+          <div class="field-item">
+            <label for="discountInput">Discount / Hurdle Rate</label>
+            <div class="input-wrap">
+              <input type="number" id="discountInput" min="0" max="30" step="1" value="10">
+              <span class="input-affix">%</span>
+            </div>
+            <span class="field-note">Adjusts future savings to today&rsquo;s value</span>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 4. EXECUTIVE KPI CARDS -->
+    <section aria-label="Executive Summary Metrics">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-accent teal"></div>
+          <div class="kpi-label">Annual Savings Potential</div>
+          <div class="kpi-value teal tabular" id="kpiAnnualSavings">$0 / yr</div>
+          <div class="kpi-sub tabular" id="kpiAnnualSub">Reclaiming 0 unused seats + closing 0 former accounts</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-accent" id="npvAccent"></div>
+          <div class="kpi-label">3-Year Net Value (NPV)</div>
+          <div class="kpi-value tabular" id="kpiNpv">$0</div>
+          <div class="kpi-sub tabular" id="kpiNpvSub">Today&rsquo;s money &bull; Annual Return (IRR): 0%</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-accent"></div>
+          <div class="kpi-label">Payback Period</div>
+          <div class="kpi-value tabular" id="kpiPayback">0.0 Months</div>
+          <div class="kpi-sub" id="kpiPaybackSub">Time until savings cover upfront setup cost</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-accent amber" id="riskAccent"></div>
+          <div class="kpi-label">Security Exposure Level</div>
+          <div id="kpiRiskBadge" class="risk-badge risk-moderate">Moderate</div>
+          <div class="kpi-sub tabular" id="kpiRiskSub">12 former-employee accounts remain open</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SIDE-BY-SIDE INLINE SVG CHARTS -->
+    <section class="charts-grid" aria-label="Visual Savings Breakdown">
+      <div class="card">
+        <h3 class="chart-title">36-Month Cumulative Net Savings &amp; Break-Even</h3>
+        <p class="chart-sub">Net cash position from Month 0 to Month 36 after setup and annual maintenance</p>
+        <div class="svg-wrap" id="chartCumulative"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="chart-title">Where Your Annual Savings Come From</h3>
+        <p class="chart-sub">Direct license recovery plus IT admin hours saved through automation</p>
+        <div class="svg-wrap" id="chartBreakdown"></div>
+      </div>
+    </section>
+
+    <!-- 6. 3-ROW WHAT-IF SCENARIO TABLE -->
+    <section class="card" aria-label="What-If Scenario Table">
+      <div class="section-head">
+        <h2 class="section-title">What-If Scenario Table</h2>
+        <span class="section-hint">Compare Conservative (60%), Expected, and Best Case (95%) seat recovery</span>
+      </div>
+      <div class="table-wrap">
+        <table class="scenario-table">
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Annual Savings</th>
+              <th>3-Year Net Value</th>
+              <th>Payback Period</th>
+            </tr>
+          </thead>
+          <tbody id="whatIfBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. DYNAMIC 90-DAY 3-STEP ACTION PLAN -->
+    <section class="card" aria-label="90-Day 3-Step Action Plan">
+      <div class="section-head">
+        <h2 class="section-title">90-Day 3-Step Action Plan</h2>
+        <span class="section-hint">Practical, low-risk rollout tailored to your current numbers</span>
+      </div>
+      <div class="plan-grid" id="planGrid"></div>
+    </section>
+
+    <!-- 8. COLLAPSIBLE METHODOLOGY & FINANCIAL MODEL DRAWER -->
+    <details class="model-drawer">
+      <summary>
+        <span>Methodology &amp; Financial Model</span>
+        <span class="drawer-pill">View Business Math &amp; 5&times;5 Sensitivity Table</span>
+      </summary>
+      <div class="drawer-body">
+        <div class="formulas-grid">
+          <div class="formula-box">
+            <div class="formula-title">Payback Period</div>
+            <div class="formula-plain">Setup Cost &divide; Monthly Net Savings</div>
+            <div class="formula-note">Measures how many months of net savings (after annual maintenance) are needed to recover your upfront setup cost.</div>
+          </div>
+
+          <div class="formula-box">
+            <div class="formula-title">3-Year Net Value (NPV)</div>
+            <div class="formula-plain">3 Years of Discounted Net Savings &minus; Setup Cost</div>
+            <div class="formula-note">Converts future savings into today&rsquo;s money using your <strong id="drawerDiscount">10%</strong> hurdle rate. A positive number means clear financial value.</div>
+          </div>
+
+          <div class="formula-box">
+            <div class="formula-title">Annualized Return (IRR)</div>
+            <div class="formula-plain">Effective Annual % Return on Cleanup Investment</div>
+            <div class="formula-note">Helps leadership compare this software cleanup against other internal budget investments. IT admin time is conservatively valued at <span id="itRateDisplay">$60</span>/hr.</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="chart-title">5&times;5 Sensitivity Table: 3-Year Net Value</h3>
+          <p class="chart-sub">Unused License % (rows) vs. Annual Cost per User (columns). The navy border marks your current plan.</p>
+          <div class="table-wrap">
+            <table class="sensitivity-table" id="sensitivityTable"></table>
+          </div>
+        </div>
+      </div>
+    </details>
+
+  </main>
+
+  <!-- ==================== 9. FOOTER ==================== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>Built by Sai Srinivas Thammana &bull; LicenseLens</div>
+      <div class="trust-badge" role="note">
+        <span class="trust-dot" aria-hidden="true"></span>
+        <span>100% In-Browser &bull; Zero Data Sent or Stored &bull; Strict CSP Enabled</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== ZERO-XSS, ZERO-DEPENDENCY ES6 SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      /* ------------------------------------------------------------------------
+         CURRENCY CONFIGURATION
+         ------------------------------------------------------------------------ */
+      const CURRENCIES = Object.freeze({
+        USD: { symbol: '$', rate: 1.00 },
+        CAD: { symbol: 'C$', rate: 1.38 },
+        EUR: { symbol: '\u20AC', rate: 0.92 },
+        GBP: { symbol: '\u00A3', rate: 0.79 }
+      });
+
+      /* ------------------------------------------------------------------------
+         4 GLOBAL 1-CLICK PRESETS (STORED IN USD BASE)
+         ------------------------------------------------------------------------ */
+      const PRESETS = Object.freeze({
+        university: {
+          users: 1200,
+          annualCostUSD: 180,
+          unusedPct: 18,
+          formerUsers: 15,
+          setupCostUSD: 10000,
+          maintCostUSD: 2000
+        },
+        midsize: {
+          users: 2000,
+          annualCostUSD: 420,
+          unusedPct: 2.5,
+          formerUsers: 12,
+          setupCostUSD: 12000,
+          maintCostUSD: 2500
+        },
+        startup: {
+          users: 350,
+          annualCostUSD: 540,
+          unusedPct: 14,
+          formerUsers: 8,
+          setupCostUSD: 6000,
+          maintCostUSD: 1500
+        },
+        enterprise: {
+          users: 10000,
+          annualCostUSD: 480,
+          unusedPct: 8,
+          formerUsers: 45,
+          setupCostUSD: 45000,
+          maintCostUSD: 8000
+        }
+      });
+
+      /* ------------------------------------------------------------------------
+         SAFE INPUT BOUNDS & APPLICATION STATE (USD BASE)
+         ------------------------------------------------------------------------ */
+      const BOUNDS = Object.freeze({
+        users: { min: 100, max: 25000 },
+        annualCostDisplay: { min: 50, max: 2000 },
+        unusedPct: { min: 0, max: 40 },
+        formerUsers: { min: 0, max: 200 },
+        setupCostUSD: { min: 0, max: 500000 },
+        maintCostUSD: { min: 0, max: 100000 },
+        recoveryPct: { min: 10, max: 100 },
+        discountRate: { min: 0, max: 30 }
+      });
+
+      const state = {
+        currency: 'USD',
+        users: 2000,
+        annualCostDisplay: 420,
+        unusedPct: 2.5,
+        formerUsers: 12,
+        setupCostUSD: 12000,
+        maintCostUSD: 2500,
+        recoveryPct: 80,
+        discountRate: 10
+      };
+
+      const IT_HOURLY_RATE_USD = 60;
+
+      /* ------------------------------------------------------------------------
+         DEFENSIVE VALIDATION & FORMATTING HELPERS
+         ------------------------------------------------------------------------ */
+      function clamp(value, min, max, fallback) {
+        const num = Number(value);
+        if (!Number.isFinite(num)) return fallback;
+        if (num < min) return min;
+        if (num > max) return max;
+        return num;
+      }
+
+      function curr() {
+        return CURRENCIES[state.currency] || CURRENCIES.USD;
+      }
+
+      function toDisplay(usd) {
+        return usd * curr().rate;
+      }
+
+      function fromDisplay(displayVal) {
+        const rate = curr().rate;
+        return rate > 0 ? displayVal / rate : displayVal;
+      }
+
+      function fmtMoney(usd, compact) {
+        if (!Number.isFinite(usd)) return 'N/A';
+        const v = toDisplay(usd);
+        const neg = v < 0;
+        const abs = Math.abs(v);
+        const prefix = (neg ? '-' : '') + curr().symbol;
+        if (compact) {
+          if (abs >= 1e6) return prefix + (abs / 1e6).toFixed(2) + 'M';
+          if (abs >= 1e3) return prefix + Math.round(abs / 1e3).toLocaleString('en-US') + 'k';
+          return prefix + Math.round(abs).toLocaleString('en-US');
+        }
+        return prefix + Math.round(abs).toLocaleString('en-US');
+      }
+
+      function fmtPayback(months) {
+        if (!Number.isFinite(months) || months < 0) return '> 36 Months';
+        if (months === 0) return 'Immediate';
+        if (months > 36) return '> 36 Months';
+        return months.toFixed(1) + ' Months';
+      }
+
+      /* ------------------------------------------------------------------------
+         SAFE DOM & SVG ELEMENT BUILDERS (ZERO innerHTML)
+         ------------------------------------------------------------------------ */
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function svgEl(tag, attrs, text) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach((k) => {
+            node.setAttribute(k, String(attrs[k]));
+          });
+        }
+        if (text !== undefined && text !== null) {
+          node.textContent = String(text);
+        }
+        return node;
+      }
+
+      /* ------------------------------------------------------------------------
+         CORE FINANCIAL & ACCESS RISK MODEL
+         ------------------------------------------------------------------------ */
+      function computeModel(params) {
+        const users = clamp(params.users, BOUNDS.users.min, BOUNDS.users.max, 2000);
+        const annualCostUSD = clamp(
+          fromDisplay(clamp(params.annualCostDisplay, BOUNDS.annualCostDisplay.min, BOUNDS.annualCostDisplay.max, 420)),
+          10,
+          10000,
+          420
+        );
+        const unusedPct = clamp(params.unusedPct, BOUNDS.unusedPct.min, BOUNDS.unusedPct.max, 2.5);
+        const formerUsers = clamp(params.formerUsers, BOUNDS.formerUsers.min, BOUNDS.formerUsers.max, 12);
+        const setupCostUSD = clamp(params.setupCostUSD, BOUNDS.setupCostUSD.min, BOUNDS.setupCostUSD.max, 12000);
+        const maintCostUSD = clamp(params.maintCostUSD, BOUNDS.maintCostUSD.min, BOUNDS.maintCostUSD.max, 2500);
+        const recoveryPct = clamp(params.recoveryPct, BOUNDS.recoveryPct.min, BOUNDS.recoveryPct.max, 80);
+        const r = clamp(params.discountRate, BOUNDS.discountRate.min, BOUNDS.discountRate.max, 10) / 100;
+
+        // 1. Unused Software Seats
+        const totalUnusedSeats = Math.round(users * (unusedPct / 100));
+        const reclaimedSeats = Math.round(users * (unusedPct / 100) * (recoveryPct / 100));
+        const unusedSeatSavingsUSD = users * (unusedPct / 100) * (recoveryPct / 100) * annualCostUSD;
+
+        // 2. Former-Employee Accounts
+        const formerSavingsUSD = formerUsers * annualCostUSD;
+
+        // 3. IT Admin Time Saved (conservative 0.75 hrs per cleaned account + quarterly audit automation)
+        const itHoursSavedYr = Math.round((reclaimedSeats + formerUsers * 2) * 0.75 + Math.min(160, users * 0.02));
+        const itAdminSavingsUSD = itHoursSavedYr * IT_HOURLY_RATE_USD;
+
+        // Annual Cash Flows
+        const grossAnnualSavingsUSD = unusedSeatSavingsUSD + formerSavingsUSD + itAdminSavingsUSD;
+        const netAnnualSavingsUSD = grossAnnualSavingsUSD - maintCostUSD;
+        const monthlyNetSavingsUSD = netAnnualSavingsUSD / 12;
+
+        // 3-Year Net Present Value (NPV)
+        let npvUSD = -setupCostUSD;
+        for (let t = 1; t <= 3; t++) {
+          const denom = Math.pow(1 + r, t);
+          if (denom > 0 && Number.isFinite(denom)) {
+            npvUSD += netAnnualSavingsUSD / denom;
+          }
+        }
+
+        // Payback Period (Months) with safe division-by-zero guard
+        let paybackMonths = Infinity;
+        if (setupCostUSD <= 0) {
+          paybackMonths = 0;
+        } else if (monthlyNetSavingsUSD > 0) {
+          paybackMonths = setupCostUSD / monthlyNetSavingsUSD;
+        }
+
+        // Bounded Bisection IRR Solver
+        const irrPct = solveIRR([-setupCostUSD, netAnnualSavingsUSD, netAnnualSavingsUSD, netAnnualSavingsUSD]);
+
+        // Security Exposure Level
+        let riskLabel = 'Low';
+        let riskClass = 'risk-low';
+        let riskAccent = 'teal';
+        let riskDesc = 'Minimal lingering access from former employees.';
+
+        if (formerUsers >= 35) {
+          riskLabel = 'High';
+          riskClass = 'risk-high';
+          riskAccent = 'red';
+          riskDesc = formerUsers + ' open former-employee accounts create urgent data exposure.';
+        } else if (formerUsers >= 18) {
+          riskLabel = 'Elevated';
+          riskClass = 'risk-elevated';
+          riskAccent = 'orange';
+          riskDesc = formerUsers + ' former-employee accounts still have active login access.';
+        } else if (formerUsers >= 6) {
+          riskLabel = 'Moderate';
+          riskClass = 'risk-moderate';
+          riskAccent = 'amber';
+          riskDesc = formerUsers + ' former-employee accounts remain open after departure.';
+        } else if (formerUsers > 0) {
+          riskDesc = formerUsers + ' former-employee account' + (formerUsers === 1 ? '' : 's') + ' left open; quick to close.';
+        } else {
+          riskDesc = 'No open former-employee accounts reported.';
+        }
+
+        return {
+          users,
+          annualCostUSD,
+          totalUnusedSeats,
+          reclaimedSeats,
+          formerUsers,
+          unusedSeatSavingsUSD,
+          formerSavingsUSD,
+          itHoursSavedYr,
+          itAdminSavingsUSD,
+          grossAnnualSavingsUSD,
+          netAnnualSavingsUSD,
+          monthlyNetSavingsUSD,
+          setupCostUSD,
+          maintCostUSD,
+          npvUSD,
+          paybackMonths,
+          irrPct,
+          riskLabel,
+          riskClass,
+          riskAccent,
+          riskDesc
+        };
+      }
+
+      function solveIRR(cfs) {
+        if (!Array.isArray(cfs) || cfs.length < 2) return null;
+        if (cfs[0] >= 0) return null;
+        let totalIn = 0;
+        for (let i = 1; i < cfs.length; i++) totalIn += cfs[i];
+        if (!Number.isFinite(totalIn) || totalIn <= 0) return null;
+
+        const npvAt = (rate) => {
+          let sum = 0;
+          for (let t = 0; t < cfs.length; t++) {
+            const denom = Math.pow(1 + rate, t);
+            if (!Number.isFinite(denom) || denom === 0) return NaN;
+            sum += cfs[t] / denom;
+          }
+          return sum;
+        };
+
+        let low = -0.95;
+        let high = 100.0;
+        const fLow = npvAt(low);
+        const fHigh = npvAt(high);
+        if (!Number.isFinite(fLow) || !Number.isFinite(fHigh) || fLow * fHigh > 0) return null;
+
+        for (let iter = 0; iter < 80; iter++) {
+          const mid = (low + high) / 2;
+          const fMid = npvAt(mid);
+          if (!Number.isFinite(fMid)) return null;
+          if (Math.abs(fMid) < 1e-5) return mid * 100;
+          if (fLow * fMid <= 0) {
+            high = mid;
+          } else {
+            low = mid;
+          }
+        }
+        return ((low + high) / 2) * 100;
+      }
+
+      /* ------------------------------------------------------------------------
+         CHART 1: 36-MONTH CUMULATIVE NET SAVINGS & BREAK-EVEN (SVG DOM)
+         ------------------------------------------------------------------------ */
+      function renderCumulativeChart(m) {
+        const container = document.getElementById('chartCumulative');
+        const W = 500, H = 230;
+        const pad = { top: 22, right: 24, bottom: 36, left: 68 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const ptsData = [];
+        for (let mo = 0; mo <= 36; mo += 6) {
+          ptsData.push({ mo: mo, val: -m.setupCostUSD + m.monthlyNetSavingsUSD * mo });
+        }
+
+        const vals = ptsData.map((d) => d.val);
+        let minV = Math.min(0, ...vals);
+        let maxV = Math.max(0, ...vals);
+        if (minV === maxV) {
+          minV -= 10000;
+          maxV += 10000;
+        }
+        const span = maxV - minV;
+        minV -= span * 0.14;
+        maxV += span * 0.14;
+
+        const xScale = (mo) => pad.left + (mo / 36) * plotW;
+        const yScale = (v) => pad.top + ((maxV - v) / (maxV - minV)) * plotH;
+        const yZero = yScale(0);
+
+        const svg = svgEl('svg', {
+          viewBox: '0 0 ' + W + ' ' + H,
+          role: 'img',
+          'aria-label': '36-Month Cumulative Net Savings and Break-Even Chart'
+        });
+
+        // Gradient definition
+        const defs = svgEl('defs');
+        const grad = svgEl('linearGradient', { id: 'llAreaGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
+        grad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#0f766e', 'stop-opacity': '0.22' }));
+        grad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#0f766e', 'stop-opacity': '0.02' }));
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+
+        // Horizontal gridlines & Y-axis labels
+        for (let i = 0; i <= 4; i++) {
+          const v = minV + ((maxV - minV) * i) / 4;
+          const y = yScale(v);
+          svg.appendChild(svgEl('line', {
+            x1: pad.left,
+            y1: y.toFixed(1),
+            x2: W - pad.right,
+            y2: y.toFixed(1),
+            stroke: '#e2e8f0',
+            'stroke-width': '1'
+          }));
+          svg.appendChild(svgEl('text', {
+            x: pad.left - 8,
+            y: (y + 4).toFixed(1),
+            'text-anchor': 'end',
+            'font-size': '10.5',
+            fill: '#64748b'
+          }, fmtMoney(v, true)));
+        }
+
+        // Zero break-even dashed line
+        svg.appendChild(svgEl('line', {
+          x1: pad.left,
+          y1: yZero.toFixed(1),
+          x2: W - pad.right,
+          y2: yZero.toFixed(1),
+          stroke: '#64748b',
+          'stroke-width': '1.3',
+          'stroke-dasharray': '4,3'
+        }));
+
+        // Shaded area path
+        const linePts = ptsData.map((d) => xScale(d.mo).toFixed(1) + ',' + yScale(d.val).toFixed(1)).join(' ');
+        const areaD = 'M ' + xScale(0).toFixed(1) + ',' + yZero.toFixed(1) + ' ' +
+          ptsData.map((d) => 'L ' + xScale(d.mo).toFixed(1) + ',' + yScale(d.val).toFixed(1)).join(' ') +
+          ' L ' + xScale(36).toFixed(1) + ',' + yZero.toFixed(1) + ' Z';
+        svg.appendChild(svgEl('path', { d: areaD, fill: 'url(#llAreaGrad)' }));
+
+        // Cumulative cash flow polyline
+        svg.appendChild(svgEl('polyline', {
+          points: linePts,
+          fill: 'none',
+          stroke: '#183153',
+          'stroke-width': '2.6',
+          'stroke-linejoin': 'round'
+        }));
+
+        // X-axis labels
+        [0, 12, 24, 36].forEach((mo) => {
+          svg.appendChild(svgEl('text', {
+            x: xScale(mo).toFixed(1),
+            y: H - 12,
+            'text-anchor': 'middle',
+            'font-size': '10.5',
+            'font-weight': '600',
+            fill: '#475569'
+          }, 'Month ' + mo));
+        });
+
+        // End value dot & label
+        const endVal = ptsData[ptsData.length - 1].val;
+        const endX = xScale(36);
+        const endY = yScale(endVal);
+        svg.appendChild(svgEl('circle', {
+          cx: endX.toFixed(1),
+          cy: endY.toFixed(1),
+          r: '4.5',
+          fill: '#0f766e',
+          stroke: '#ffffff',
+          'stroke-width': '1.8'
+        }));
+        svg.appendChild(svgEl('text', {
+          x: (endX - 6).toFixed(1),
+          y: Math.max(pad.top + 12, endY - 10).toFixed(1),
+          'text-anchor': 'end',
+          'font-size': '11',
+          'font-weight': '800',
+          fill: '#0f766e'
+        }, fmtMoney(endVal, true)));
+
+        // Break-even marker if within 0..36 months
+        if (Number.isFinite(m.paybackMonths) && m.paybackMonths > 0 && m.paybackMonths <= 36) {
+          const bx = xScale(m.paybackMonths);
+          const anchor = bx > W - 135 ? 'end' : 'start';
+          const labelX = bx > W - 135 ? bx - 8 : bx + 8;
+          svg.appendChild(svgEl('circle', {
+            cx: bx.toFixed(1),
+            cy: yZero.toFixed(1),
+            r: '5.5',
+            fill: '#b45309',
+            stroke: '#ffffff',
+            'stroke-width': '2'
+          }));
+          svg.appendChild(svgEl('text', {
+            x: labelX.toFixed(1),
+            y: (yZero - 9).toFixed(1),
+            'text-anchor': anchor,
+            'font-size': '10.5',
+            'font-weight': '700',
+            fill: '#b45309'
+          }, 'Break-Even: ' + m.paybackMonths.toFixed(1) + ' mo'));
+        }
+
+        container.replaceChildren(svg);
+      }
+
+      /* ------------------------------------------------------------------------
+         CHART 2: WHERE YOUR ANNUAL SAVINGS COME FROM (3-BUCKET BAR SVG DOM)
+         ------------------------------------------------------------------------ */
+      function renderBreakdownChart(m) {
+        const container = document.getElementById('chartBreakdown');
+        const W = 500, H = 215;
+        const maxBarW = 460;
+        const total = Math.max(1, m.grossAnnualSavingsUSD);
+
+        const buckets = [
+          { label: 'Unused Software Seats', val: m.unusedSeatSavingsUSD, color: '#0f766e' },
+          { label: 'Former-Employee Accounts', val: m.formerSavingsUSD, color: '#183153' },
+          { label: 'IT Admin Time Saved', val: m.itAdminSavingsUSD, color: '#475569' }
+        ];
+
+        const maxVal = Math.max(1, ...buckets.map((b) => b.val));
+
+        const svg = svgEl('svg', {
+          viewBox: '0 0 ' + W + ' ' + H,
+          role: 'img',
+          'aria-label': 'Where Your Annual Savings Come From'
+        });
+
+        buckets.forEach((b, idx) => {
+          const yBase = 16 + idx * 66;
+          const pct = m.grossAnnualSavingsUSD > 0 ? Math.round((b.val / total) * 100) : 0;
+          const barW = b.val > 0 ? Math.max(6, (b.val / maxVal) * maxBarW) : 0;
+
+          svg.appendChild(svgEl('text', {
+            x: '20',
+            y: yBase + 12,
+            'font-size': '12',
+            'font-weight': '700',
+            fill: '#183153'
+          }, b.label));
+
+          svg.appendChild(svgEl('text', {
+            x: '480',
+            y: yBase + 12,
+            'text-anchor': 'end',
+            'font-size': '12',
+            'font-weight': '800',
+            fill: b.color
+          }, fmtMoney(b.val, false) + '/yr (' + pct + '%)'));
+
+          svg.appendChild(svgEl('rect', {
+            x: '20',
+            y: yBase + 22,
+            width: maxBarW,
+            height: '22',
+            rx: '6',
+            fill: '#f1f5f9'
+          }));
+
+          if (barW > 0) {
+            svg.appendChild(svgEl('rect', {
+              x: '20',
+              y: yBase + 22,
+              width: barW.toFixed(1),
+              height: '22',
+              rx: '6',
+              fill: b.color
+            }));
+          }
+        });
+
+        container.replaceChildren(svg);
+      }
+
+      /* ------------------------------------------------------------------------
+         3-ROW WHAT-IF SCENARIO TABLE (SAFE DOM)
+         ------------------------------------------------------------------------ */
+      function renderWhatIfTable() {
+        const tbody = document.getElementById('whatIfBody');
+        const rows = [
+          {
+            name: 'Conservative',
+            sub: '60% seat recovery',
+            res: computeModel(Object.assign({}, state, { recoveryPct: 60 })),
+            expected: false
+          },
+          {
+            name: 'Expected Plan',
+            sub: state.recoveryPct + '% seat recovery (Your Plan)',
+            res: computeModel(state),
+            expected: true
+          },
+          {
+            name: 'Best Case',
+            sub: '95% seat recovery',
+            res: computeModel(Object.assign({}, state, { recoveryPct: 95 })),
+            expected: false
+          }
+        ];
+
+        const frag = document.createDocumentFragment();
+        rows.forEach((row) => {
+          const tr = el('tr', row.expected ? 'row-expected' : '');
+
+          const tdName = el('td');
+          tdName.appendChild(el('span', 'row-label', row.name));
+          tdName.appendChild(el('span', 'row-sub', row.sub));
+          tr.appendChild(tdName);
+
+          tr.appendChild(el('td', 'tabular', fmtMoney(row.res.grossAnnualSavingsUSD, false) + ' / yr'));
+          tr.appendChild(el('td', 'tabular', fmtMoney(row.res.npvUSD, false)));
+          tr.appendChild(el('td', 'tabular', fmtPayback(row.res.paybackMonths)));
+
+          frag.appendChild(tr);
+        });
+
+        tbody.replaceChildren(frag);
+      }
+
+      /* ------------------------------------------------------------------------
+         DYNAMIC 90-DAY 3-STEP ACTION PLAN (SAFE DOM)
+         ------------------------------------------------------------------------ */
+      function renderActionPlan(m) {
+        const grid = document.getElementById('planGrid');
+        const steps = [
+          {
+            badge: 'Days 1\u201330 \u2022 Step 1',
+            title: 'Freeze & Audit Former-Employee Access',
+            desc: 'Safely pause login access for all ' + m.formerUsers.toLocaleString('en-US') +
+              ' open former-employee account' + (m.formerUsers === 1 ? '' : 's') +
+              ', transfer shared files to active managers, and deactivate them\u2014capturing ' +
+              fmtMoney(m.formerSavingsUSD, false) + '/yr immediately while closing security gaps.'
+          },
+          {
+            badge: 'Days 31\u201360 \u2022 Step 2',
+            title: 'Reclaim & Reassign Unused Seats',
+            desc: 'Review ' + m.totalUnusedSeats.toLocaleString('en-US') +
+              ' dormant licenses (60+ days without login) with team leads and reclaim ' +
+              m.reclaimedSeats.toLocaleString('en-US') + ' unused seats, returning ' +
+              fmtMoney(m.unusedSeatSavingsUSD, false) + '/yr directly to your operating budget.'
+          },
+          {
+            badge: 'Days 61\u201390 \u2022 Step 3',
+            title: 'Automate Offboarding Workflows',
+            desc: 'Connect HR departure dates directly to core login systems so software access closes automatically when staff leave\u2014saving ~' +
+              m.itHoursSavedYr.toLocaleString('en-US') + ' IT admin hours/yr and locking in ' +
+              fmtMoney(m.npvUSD, false) + ' in 3-year net value.'
+          }
+        ];
+
+        const frag = document.createDocumentFragment();
+        steps.forEach((step) => {
+          const card = el('div', 'plan-card');
+          card.appendChild(el('span', 'plan-badge', step.badge));
+          card.appendChild(el('div', 'plan-title', step.title));
+          card.appendChild(el('p', 'plan-desc', step.desc));
+          frag.appendChild(card);
+        });
+
+        grid.replaceChildren(frag);
+      }
+
+      /* ------------------------------------------------------------------------
+         5x5 SENSITIVITY TABLE (SAFE DOM)
+         ------------------------------------------------------------------------ */
+      function renderSensitivityTable() {
+        const table = document.getElementById('sensitivityTable');
+        const unusedDeltas = [-4, -2, 0, 2, 4];
+        const costMults = [0.8, 0.9, 1.0, 1.1, 1.2];
+        const costLabels = ['-20%', '-10%', 'Current', '+10%', '+20%'];
+
+        const matrix = [];
+        let maxAbs = 1;
+
+        for (let r = 0; r < unusedDeltas.length; r++) {
+          const row = [];
+          const uPct = clamp(state.unusedPct + unusedDeltas[r], BOUNDS.unusedPct.min, BOUNDS.unusedPct.max, state.unusedPct);
+          for (let c = 0; c < costMults.length; c++) {
+            const cDisp = clamp(state.annualCostDisplay * costMults[c], BOUNDS.annualCostDisplay.min, BOUNDS.annualCostDisplay.max, state.annualCostDisplay);
+            const res = computeModel(Object.assign({}, state, {
+              unusedPct: uPct,
+              annualCostDisplay: cDisp
+            }));
+            row.push(res.npvUSD);
+            maxAbs = Math.max(maxAbs, Math.abs(res.npvUSD));
+          }
+          matrix.push(row);
+        }
+
+        const thead = el('thead');
+        const headTr = el('tr');
+        headTr.appendChild(el('th', 'corner', 'Unused % \\ Cost/User'));
+        costMults.forEach((mult, idx) => {
+          const th = el('th');
+          th.appendChild(document.createTextNode(costLabels[idx]));
+          const dispVal = Math.round(clamp(state.annualCostDisplay * mult, BOUNDS.annualCostDisplay.min, BOUNDS.annualCostDisplay.max, state.annualCostDisplay));
+          th.appendChild(el('span', 'th-sub', curr().symbol + dispVal.toLocaleString('en-US') + '/yr'));
+          headTr.appendChild(th);
+        });
+        thead.appendChild(headTr);
+
+        const tbody = el('tbody');
+        unusedDeltas.forEach((delta, r) => {
+          const tr = el('tr');
+          const uPct = clamp(state.unusedPct + delta, BOUNDS.unusedPct.min, BOUNDS.unusedPct.max, state.unusedPct);
+          const uPctStr = Number.isInteger(uPct) ? String(uPct) : uPct.toFixed(1);
+          const rowLabel = delta === 0 ? 'Current (' + uPctStr + '%)' : (delta > 0 ? '+' : '') + delta + '% (' + uPctStr + '%)';
+          tr.appendChild(el('th', 'row-head', rowLabel));
+
+          for (let c = 0; c < costMults.length; c++) {
+            const val = matrix[r][c];
+            const td = el('td', r === 2 && c === 2 ? 'current-cell' : '', fmtMoney(val, true));
+            if (val > 0) {
+              const alpha = Math.min(0.28, (val / maxAbs) * 0.22 + 0.06);
+              td.style.backgroundColor = 'rgba(15, 118, 110, ' + alpha.toFixed(2) + ')';
+              td.style.color = '#115e59';
+            } else {
+              td.style.backgroundColor = '#fffbeb';
+              td.style.color = '#b45309';
+            }
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        });
+
+        table.replaceChildren(thead, tbody);
+      }
+
+      /* ------------------------------------------------------------------------
+         MASTER RENDER FUNCTION
+         ------------------------------------------------------------------------ */
+      function renderAll() {
+        const m = computeModel(state);
+
+        // Update preset meta labels for active currency
+        Object.keys(PRESETS).forEach((key) => {
+          const p = PRESETS[key];
+          const metaEl = document.getElementById('preset-meta-' + key);
+          if (metaEl) {
+            metaEl.textContent = p.users.toLocaleString('en-US') + ' users \u2022 ' +
+              fmtMoney(p.annualCostUSD, false) + '/yr \u2022 ' + p.unusedPct +
+              '% unused \u2022 ' + p.formerUsers + ' open exits';
+          }
+        });
+
+        // Update slider badges
+        document.getElementById('usersVal').textContent = state.users.toLocaleString('en-US') + ' users';
+        document.getElementById('costVal').textContent = curr().symbol + Math.round(state.annualCostDisplay).toLocaleString('en-US') + ' / yr';
+        const pctStr = Number.isInteger(state.unusedPct) ? String(state.unusedPct) : state.unusedPct.toFixed(1);
+        document.getElementById('unusedVal').textContent = pctStr + '% (' + m.totalUnusedSeats.toLocaleString('en-US') + ' seats)';
+        document.getElementById('formerVal').textContent = state.formerUsers + ' account' + (state.formerUsers === 1 ? '' : 's');
+
+        // Update currency symbols in optional assumptions & drawer
+        document.querySelectorAll('.curr-sym').forEach((node) => {
+          node.textContent = curr().symbol;
+        });
+        document.getElementById('itRateDisplay').textContent = fmtMoney(IT_HOURLY_RATE_USD, false);
+        document.getElementById('drawerDiscount').textContent = state.discountRate + '%';
+
+        // KPI Cards
+        document.getElementById('kpiAnnualSavings').textContent = fmtMoney(m.grossAnnualSavingsUSD, false) + ' / yr';
+        document.getElementById('kpiAnnualSub').textContent =
+          'Reclaiming ' + m.reclaimedSeats.toLocaleString('en-US') + ' unused seats + closing ' +
+          m.formerUsers.toLocaleString('en-US') + ' former accounts';
+
+        const npvEl = document.getElementById('kpiNpv');
+        npvEl.textContent = fmtMoney(m.npvUSD, false);
+        npvEl.className = 'kpi-value tabular ' + (m.npvUSD >= 0 ? 'teal' : 'red');
+        document.getElementById('npvAccent').className = 'kpi-accent ' + (m.npvUSD >= 0 ? 'teal' : 'red');
+
+        const irrText = m.irrPct === null ? 'N/A' : Math.round(m.irrPct).toLocaleString('en-US') + '%';
+        document.getElementById('kpiNpvSub').textContent = 'Today\u2019s money \u2022 Annual Return (IRR): ' + irrText;
+
+        document.getElementById('kpiPayback').textContent = fmtPayback(m.paybackMonths);
+        document.getElementById('kpiPaybackSub').textContent = m.paybackMonths <= 12
+          ? 'Pays back within the first year'
+          : (m.paybackMonths <= 36 ? 'Pays back within 3 years' : 'Review setup cost or seat recovery rate');
+
+        const riskBadge = document.getElementById('kpiRiskBadge');
+        riskBadge.textContent = m.riskLabel;
+        riskBadge.className = 'risk-badge ' + m.riskClass;
+        document.getElementById('riskAccent').className = 'kpi-accent ' + m.riskAccent;
+        document.getElementById('kpiRiskSub').textContent = m.riskDesc;
+
+        // Charts, Tables & Action Plan
+        renderCumulativeChart(m);
+        renderBreakdownChart(m);
+        renderWhatIfTable();
+        renderActionPlan(m);
+        renderSensitivityTable();
+      }
+
+      /* ------------------------------------------------------------------------
+         INPUT SYNC & EVENT LISTENERS (ZERO INLINE HANDLERS)
+         ------------------------------------------------------------------------ */
+      function syncControlsFromState() {
+        document.getElementById('usersSlider').value = String(state.users);
+        document.getElementById('costSlider').value = String(Math.round(state.annualCostDisplay));
+        document.getElementById('unusedSlider').value = String(state.unusedPct);
+        document.getElementById('formerSlider').value = String(state.formerUsers);
+
+        document.getElementById('setupInput').value = String(Math.round(toDisplay(state.setupCostUSD)));
+        document.getElementById('maintInput').value = String(Math.round(toDisplay(state.maintCostUSD)));
+        document.getElementById('recoveryInput').value = String(state.recoveryPct);
+        document.getElementById('discountInput').value = String(state.discountRate);
+
+        document.querySelectorAll('.curr-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.curr === state.currency);
+        });
+      }
+
+      function clearPresetHighlight() {
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+      }
+
+      // 1-Click Presets
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          state.users = p.users;
+          state.annualCostDisplay = clamp(Math.round(toDisplay(p.annualCostUSD) / 10) * 10, BOUNDS.annualCostDisplay.min, BOUNDS.annualCostDisplay.max, p.annualCostUSD);
+          state.unusedPct = p.unusedPct;
+          state.formerUsers = p.formerUsers;
+          state.setupCostUSD = p.setupCostUSD;
+          state.maintCostUSD = p.maintCostUSD;
+
+          clearPresetHighlight();
+          btn.classList.add('active');
+          syncControlsFromState();
+          renderAll();
+        });
+      });
+
+      // Currency Switcher
+      document.querySelectorAll('.curr-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextCurr = btn.dataset.curr;
+          if (!CURRENCIES[nextCurr] || nextCurr === state.currency) return;
+          const currentCostUSD = fromDisplay(state.annualCostDisplay);
+          state.currency = nextCurr;
+          state.annualCostDisplay = clamp(Math.round(toDisplay(currentCostUSD) / 10) * 10, BOUNDS.annualCostDisplay.min, BOUNDS.annualCostDisplay.max, 420);
+          syncControlsFromState();
+          renderAll();
+        });
+      });
+
+      // Main Sliders
+      document.getElementById('usersSlider').addEventListener('input', (e) => {
+        state.users = clamp(e.target.value, BOUNDS.users.min, BOUNDS.users.max, state.users);
+        clearPresetHighlight();
+        renderAll();
+      });
+
+      document.getElementById('costSlider').addEventListener('input', (e) => {
+        state.annualCostDisplay = clamp(e.target.value, BOUNDS.annualCostDisplay.min, BOUNDS.annualCostDisplay.max, state.annualCostDisplay);
+        clearPresetHighlight();
+        renderAll();
+      });
+
+      document.getElementById('unusedSlider').addEventListener('input', (e) => {
+        state.unusedPct = clamp(e.target.value, BOUNDS.unusedPct.min, BOUNDS.unusedPct.max, state.unusedPct);
+        clearPresetHighlight();
+        renderAll();
+      });
+
+      document.getElementById('formerSlider').addEventListener('input', (e) => {
+        state.formerUsers = clamp(e.target.value, BOUNDS.formerUsers.min, BOUNDS.formerUsers.max, state.formerUsers);
+        clearPresetHighlight();
+        renderAll();
+      });
+
+      // Optional Financial Assumptions
+      document.getElementById('setupInput').addEventListener('input', (e) => {
+        const displayVal = Number(e.target.value);
+        if (Number.isFinite(displayVal) && displayVal >= 0) {
+          state.setupCostUSD = clamp(fromDisplay(displayVal), BOUNDS.setupCostUSD.min, BOUNDS.setupCostUSD.max, state.setupCostUSD);
+          renderAll();
+        }
+      });
+
+      document.getElementById('maintInput').addEventListener('input', (e) => {
+        const displayVal = Number(e.target.value);
+        if (Number.isFinite(displayVal) && displayVal >= 0) {
+          state.maintCostUSD = clamp(fromDisplay(displayVal), BOUNDS.maintCostUSD.min, BOUNDS.maintCostUSD.max, state.maintCostUSD);
+          renderAll();
+        }
+      });
+
+      document.getElementById('recoveryInput').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        if (Number.isFinite(val)) {
+          state.recoveryPct = clamp(val, BOUNDS.recoveryPct.min, BOUNDS.recoveryPct.max, state.recoveryPct);
+          renderAll();
+        }
+      });
+
+      document.getElementById('discountInput').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        if (Number.isFinite(val)) {
+          state.discountRate = clamp(val, BOUNDS.discountRate.min, BOUNDS.discountRate.max, state.discountRate);
+          renderAll();
+        }
+      });
+
+      // Print / Save PDF
+      document.getElementById('printBtn').addEventListener('click', () => {
+        window.print();
+      });
+
+      // Initial render
+      window.addEventListener('DOMContentLoaded', () => {
+        syncControlsFromState();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
