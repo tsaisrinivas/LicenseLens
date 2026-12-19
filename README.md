@@ -3,7 +3,7 @@ Zero-dependency browser calculator modeling enterprise SaaS license waste, 3-yea
 
 # LicenseLens — Software Waste & Access Risk Calculator
 
-**Live Web App:** https://tsaisrinivas.github.io/licenselens/
+**Live Web App:** https://github.com/tsaisrinivas/LicenseLens
 
 LicenseLens is a zero-dependency, browser-based executive calculator that quantifies annual SaaS license waste, 3-year Net Present Value (NPV), Internal Rate of Return (IRR), payback period, and orphaned-access exposure caused by employee offboarding gaps.
 
